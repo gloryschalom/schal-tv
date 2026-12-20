@@ -1,0 +1,10 @@
+name: schal_tv
+description: SCHAL TV Next Generation - BY SCHALOM KINNINNON
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+flutter:
+  uses-material-design: true
