@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 const gold = Color(0xFFD8B46A);
 const bg = Color(0xFF08090B);
@@ -171,7 +173,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ] else ...[
                     SliverToBoxAdapter(child: _pageHeading()),
                     if (tab == 1)
-                      SliverToBoxAdapter(child: _worldSection()),
+                      const SliverToBoxAdapter(child: CatalogScreen()),
                     if (tab == 2 || tab == 3 || tab == 4)
                       SliverToBoxAdapter(
                         child: _posterSection(
@@ -640,4 +642,187 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       );
+}
+
+
+class CatalogScreen extends StatefulWidget {
+  const CatalogScreen({super.key});
+
+  @override
+  State<CatalogScreen> createState() => _CatalogScreenState();
+}
+
+class _CatalogScreenState extends State<CatalogScreen> {
+  late Future<List<Map<String, dynamic>>> catalog;
+  final search = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    catalog = loadCatalog();
+  }
+
+  Future<List<Map<String, dynamic>>> loadCatalog() async {
+    final raw = await rootBundle.loadString('assets/schalom_catalog.json');
+    final decoded = jsonDecode(raw) as Map<String, dynamic>;
+    final categories = decoded['categories'] as Map<String, dynamic>;
+    final tv = categories['tv'] as List<dynamic>;
+    return tv.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  }
+
+  @override
+  void dispose() {
+    search.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: catalog,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(
+            child: Padding(
+              padding: EdgeInsets.all(40),
+              child: CircularProgressIndicator(color: gold),
+            ),
+          );
+        }
+
+        if (snapshot.hasError) {
+          return Padding(
+            padding: const EdgeInsets.all(25),
+            child: Text('Erreur de chargement du catalogue : ${snapshot.error}'),
+          );
+        }
+
+        final all = snapshot.data ?? [];
+        final query = search.text.trim().toLowerCase();
+        final items = all.where((c) {
+          final name = (c['name'] ?? '').toString().toLowerCase();
+          final country = (c['country'] ?? '').toString().toLowerCase();
+          return name.contains(query) || country.contains(query);
+        }).toList();
+
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(18, 20, 18, 30),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('TÉLÉVISION EN DIRECT',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 1.2,
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text('${all.length} chaînes dans le catalogue',
+                style: const TextStyle(color: gold, fontSize: 12)),
+              const SizedBox(height: 17),
+              TextField(
+                controller: search,
+                onChanged: (_) => setState(() {}),
+                decoration: InputDecoration(
+                  hintText: 'Rechercher une chaîne ou un pays...',
+                  prefixIcon: const Icon(Icons.search, color: gold),
+                  filled: true,
+                  fillColor: panel,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(15),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              Text('${items.length} résultat(s)',
+                style: const TextStyle(color: Colors.white54)),
+              const SizedBox(height: 10),
+              if (items.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.all(25),
+                  child: Text('Aucune chaîne trouvée.'),
+                )
+              else
+                ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: items.length > 300 ? 300 : items.length,
+                  separatorBuilder: (_, __) =>
+                      const Divider(color: Colors.white10),
+                  itemBuilder: (context, index) {
+                    final channel = items[index];
+                    final logo = (channel['logo'] ?? '').toString();
+                    final name = (channel['name'] ?? 'Chaîne').toString();
+                    final country = (channel['country'] ?? '—').toString();
+                    final language = (channel['language'] ?? '—').toString();
+
+                    return ListTile(
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 8, vertical: 5),
+                      leading: Container(
+                        width: 52,
+                        height: 52,
+                        padding: const EdgeInsets.all(5),
+                        decoration: BoxDecoration(
+                          color: panel,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: logo.startsWith('http')
+                          ? Image.network(
+                              logo,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) =>
+                                const Icon(Icons.live_tv, color: gold),
+                            )
+                          : const Icon(Icons.live_tv, color: gold),
+                      ),
+                      title: Text(name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                      subtitle: Text('$country • $language',
+                        style: const TextStyle(
+                          color: Colors.white54, fontSize: 11)),
+                      trailing: const Icon(Icons.play_circle_outline,
+                        color: gold),
+                      onTap: () {
+                        showDialog(
+                          context: context,
+                          builder: (_) => AlertDialog(
+                            backgroundColor: panel,
+                            title: Text(name),
+                            content: Text(
+                              'Pays : $country\nLangue : $language\n\n'
+                              'Chaîne trouvée dans le catalogue. '
+                              'Le lecteur vidéo sera connecté à cette étape suivante.',
+                            ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: const Text('FERMER'),
+                              ),
+                            ],
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+              if (items.length > 300)
+                const Padding(
+                  padding: EdgeInsets.all(15),
+                  child: Text(
+                    'Affichage limité aux 300 premiers résultats. '
+                    'Affinez votre recherche pour trouver les autres chaînes.',
+                    style: TextStyle(color: Colors.white54, fontSize: 11),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }

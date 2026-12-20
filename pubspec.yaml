@@ -8,3 +8,6 @@ environment:
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/schalom_catalog.json

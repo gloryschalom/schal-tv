@@ -19,6 +19,8 @@ jobs:
           mkdir -p nextgen/lib
           cp pubspec.yaml nextgen/
           cp lib/main.dart nextgen/lib/
+          mkdir -p nextgen/assets
+          cp assets/schalom_catalog.json nextgen/assets/
       - name: Build Android
         working-directory: nextgen
         run: |
@@ -43,6 +45,8 @@ jobs:
           mkdir -p nextgen/lib
           cp pubspec.yaml nextgen/
           cp lib/main.dart nextgen/lib/
+          mkdir -p nextgen/assets
+          cp assets/schalom_catalog.json nextgen/assets/
       - name: Build Web
         working-directory: nextgen
         run: |
@@ -67,6 +71,8 @@ jobs:
           mkdir -p nextgen/lib
           cp pubspec.yaml nextgen/
           cp lib/main.dart nextgen/lib/
+          mkdir -p nextgen/assets
+          cp assets/schalom_catalog.json nextgen/assets/
       - name: Build Windows
         working-directory: nextgen
         run: |
@@ -90,6 +96,8 @@ jobs:
           mkdir -p nextgen/lib
           cp pubspec.yaml nextgen/
           cp lib/main.dart nextgen/lib/
+          mkdir -p nextgen/assets
+          cp assets/schalom_catalog.json nextgen/assets/
       - name: Build iOS
         working-directory: nextgen
         run: |
