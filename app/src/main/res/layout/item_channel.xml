@@ -7,7 +7,7 @@
     android:orientation="horizontal"
     android:gravity="center_vertical"
     android:padding="10dp"
-    android:background="#20222B">
+    android:background="@drawable/schal_channel_card">
 
     <ImageView
         android:id="@+id/channelLogo"
@@ -15,7 +15,7 @@
         android:layout_height="56dp"
         android:layout_marginEnd="12dp"
         android:scaleType="centerInside"
-        android:background="#2D303A"
+        android:background="#24231F"
         android:padding="7dp"
         android:src="@drawable/ic_launcher"
         android:contentDescription="@string/channel_logo" />

@@ -60,7 +60,7 @@
         android:layout_marginStart="16dp"
         android:layout_marginEnd="16dp"
         android:layout_marginBottom="8dp"
-        android:background="#242631"
+        android:background="@drawable/schal_search_bg"
         android:hint="Rechercher chaîne, pays, langue, catégorie…"
         android:textColor="#FFFFFF"
         android:textColorHint="#8E93A1"

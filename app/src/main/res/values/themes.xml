@@ -2,8 +2,16 @@
 <resources>
     <style name="Theme.SchalTV" parent="Theme.MaterialComponents.DayNight.NoActionBar">
         <item name="colorPrimary">@color/schalAccent</item>
-        <item name="colorPrimaryDark">@color/schalBackground</item>
+        <item name="colorPrimaryVariant">@color/schalAccent</item>
+        <item name="colorOnPrimary">#111111</item>
+        <item name="colorSecondary">@color/schalAccent</item>
+        <item name="colorOnSecondary">#111111</item>
+        <item name="colorSurface">@color/schalSurface</item>
+        <item name="colorOnSurface">@color/schalText</item>
+        <item name="android:colorAccent">@color/schalAccent</item>
         <item name="android:windowBackground">@color/schalBackground</item>
-        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:navigationBarColor">@color/schalBackground</item>
+        <item name="android:statusBarColor">@color/schalBackground</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

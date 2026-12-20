@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="schalBackground">#0E0F13</color>
-    <color name="schalAccent">#3DA9FC</color>
-    <color name="schalText">#F5F5F5</color>
-    <color name="schalMuted">#9AA0A6</color>
+    <color name="schalBackground">#090A0D</color>
+    <color name="schalAccent">#D6B46A</color>
+    <color name="schalText">#F7F5EF</color>
+    <color name="schalMuted">#A7A39A</color>
+    <color name="schalSurface">#17191E</color>
+    <color name="schalSurfaceRaised">#22252B</color>
+    <color name="schalOutline">#34312A</color>
 </resources>
