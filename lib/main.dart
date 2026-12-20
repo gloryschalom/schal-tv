@@ -1,368 +1,643 @@
 import 'package:flutter/material.dart';
 
+const gold = Color(0xFFD8B46A);
+const bg = Color(0xFF08090B);
+const panel = Color(0xFF15171B);
+
 void main() => runApp(const SchalTV());
 
-const gold = Color(0xFFD7B66D);
-const bg = Color(0xFF08090D);
-const panel = Color(0xFF171920);
-
-class SchalTV extends StatefulWidget {
+class SchalTV extends StatelessWidget {
   const SchalTV({super.key});
-  @override
-  State<SchalTV> createState() => _SchalTVState();
-}
-
-class _SchalTVState extends State<SchalTV> {
-  ThemeMode mode = ThemeMode.dark;
-  double brightness = 0.85;
-  int tab = 0;
-  String search = '';
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'SCHAL TV',
-      themeMode: mode,
       theme: ThemeData(
-        brightness: Brightness.light,
-        colorSchemeSeed: gold,
-        useMaterial3: true,
-      ),
-      darkTheme: ThemeData(
         brightness: Brightness.dark,
         scaffoldBackgroundColor: bg,
         colorScheme: ColorScheme.fromSeed(
           seedColor: gold,
           brightness: Brightness.dark,
-          surface: bg,
         ),
         useMaterial3: true,
+        fontFamily: 'Roboto',
       ),
-      home: Builder(builder: (context) {
-        final wide = MediaQuery.sizeOf(context).width > 850;
-        return Scaffold(
-          appBar: AppBar(
-            backgroundColor: bg,
-            title: const Row(children: [
-              Text('SCHAL', style: TextStyle(
-                color: gold, fontWeight: FontWeight.w900,
-                letterSpacing: 2, fontSize: 24)),
-              Text(' TV', style: TextStyle(
-                fontWeight: FontWeight.w300, fontSize: 24)),
-            ]),
-            actions: [
-              IconButton(
-                tooltip: 'Assistance SCHAL',
-                onPressed: () => assistance(context),
-                icon: const Icon(Icons.support_agent, color: gold)),
-              IconButton(
-                tooltip: 'Paramètres',
-                onPressed: () => settings(context),
-                icon: const Icon(Icons.tune)),
-              const SizedBox(width: 12),
-            ],
-          ),
-          body: Row(children: [
-            if (wide) NavigationRail(
-              selectedIndex: tab,
-              onDestinationSelected: (v) => setState(() => tab = v),
-              backgroundColor: bg,
-              labelType: NavigationRailLabelType.all,
-              destinations: const [
-                NavigationRailDestination(
-                  icon: Icon(Icons.home_outlined),
-                  selectedIcon: Icon(Icons.home), label: Text('Accueil')),
-                NavigationRailDestination(
-                  icon: Icon(Icons.live_tv_outlined),
-                  selectedIcon: Icon(Icons.live_tv), label: Text('Direct')),
-                NavigationRailDestination(
-                  icon: Icon(Icons.movie_outlined),
-                  selectedIcon: Icon(Icons.movie), label: Text('Films')),
-                NavigationRailDestination(
-                  icon: Icon(Icons.music_note_outlined),
-                  selectedIcon: Icon(Icons.music_note), label: Text('Musique')),
-                NavigationRailDestination(
-                  icon: Icon(Icons.favorite_outline),
-                  selectedIcon: Icon(Icons.favorite), label: Text('Favoris')),
-              ],
-            ),
-            Expanded(child: _page(context)),
-          ]),
-          bottomNavigationBar: wide ? null : NavigationBar(
-            selectedIndex: tab,
-            onDestinationSelected: (v) => setState(() => tab = v),
-            destinations: const [
-              NavigationDestination(icon: Icon(Icons.home_outlined),
-                selectedIcon: Icon(Icons.home), label: 'Accueil'),
-              NavigationDestination(icon: Icon(Icons.live_tv),
-                label: 'Direct'),
-              NavigationDestination(icon: Icon(Icons.movie),
-                label: 'Films'),
-              NavigationDestination(icon: Icon(Icons.music_note),
-                label: 'Musique'),
-              NavigationDestination(icon: Icon(Icons.favorite),
-                label: 'Favoris'),
-            ],
-          ),
-        );
-      }),
+      home: const HomeScreen(),
     );
   }
+}
 
-  Widget _page(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    final columns = width > 1100 ? 5 : width > 700 ? 4 : 2;
-    final sections = [
-      'Continuer à regarder',
-      'Les chaînes du monde',
-      'À découvrir',
-      'Sport et événements',
-      'Cinéma',
-      'Musique',
-    ];
-    final items = [
-      ('Direct international', Icons.public, 'LIVE'),
-      ('Sport mondial', Icons.sports_soccer, 'SPORT'),
-      ('Cinéma', Icons.movie_creation, 'FILMS'),
-      ('Musique', Icons.library_music, 'MUSIC'),
-      ('Documentaires', Icons.explore, 'DOC'),
-      ('Actualités', Icons.newspaper, 'NEWS'),
-      ('Culture', Icons.theater_comedy, 'CULTURE'),
-      ('Jeunesse', Icons.child_care, 'KIDS'),
-    ];
+const films = [
+  {
+    'title': 'The Dark Knight',
+    'genre': 'ACTION • CRIME',
+    'year': '2008',
+    'image': 'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=700'
+  },
+  {
+    'title': 'Cinematic World',
+    'genre': 'DÉCOUVERTE',
+    'year': '2026',
+    'image': 'https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=700'
+  },
+  {
+    'title': 'Into the Wild',
+    'genre': 'AVENTURE',
+    'year': '2025',
+    'image': 'https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=700'
+  },
+  {
+    'title': 'The Universe',
+    'genre': 'SCIENCE',
+    'year': '2026',
+    'image': 'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=700'
+  },
+];
 
-    return CustomScrollView(slivers: [
-      SliverPadding(
-        padding: const EdgeInsets.fromLTRB(18, 10, 18, 20),
-        sliver: SliverList(delegate: SliverChildListDelegate([
-          TextField(
-            onChanged: (v) => setState(() => search = v),
-            decoration: InputDecoration(
-              hintText: 'Rechercher chaînes, pays, films...',
-              prefixIcon: const Icon(Icons.search),
-              filled: true,
-              fillColor: panel,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(18),
-                borderSide: BorderSide.none),
-            ),
-          ),
-          const SizedBox(height: 20),
-          _hero(context),
-          const SizedBox(height: 28),
-          if (tab == 0) ...[
-            const Text('VOTRE UNIVERS',
-              style: TextStyle(color: gold, letterSpacing: 3,
-                fontWeight: FontWeight.bold)),
-            const SizedBox(height: 12),
-          ],
-          Text(
-            tab == 1 ? 'Télévision en direct'
-            : tab == 2 ? 'Films et cinéma'
-            : tab == 3 ? 'Musique'
-            : tab == 4 ? 'Vos favoris'
-            : 'Explorer SCHAL TV',
-            style: const TextStyle(fontSize: 23,
-              fontWeight: FontWeight.bold)),
-          const SizedBox(height: 14),
-        ])),
+const channels = [
+  ('MONDE', Icons.public),
+  ('AFRIQUE', Icons.language),
+  ('EUROPE', Icons.travel_explore),
+  ('SPORT', Icons.sports_soccer),
+  ('ACTUALITÉS', Icons.newspaper),
+  ('MUSIQUE', Icons.music_note),
+];
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int tab = 0;
+  int selectedCategory = 0;
+  bool searchOpen = false;
+  bool isFavorite = false;
+  final searchController = TextEditingController();
+
+  final sections = ['Accueil', 'Direct', 'Films', 'Musique', 'Favoris'];
+
+  void openDetails(Map<String, String> item) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: panel,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
-      SliverPadding(
-        padding: const EdgeInsets.symmetric(horizontal: 18),
-        sliver: SliverGrid(
-          delegate: SliverChildBuilderDelegate((context, i) {
-            final item = items.where((e) =>
-              search.isEmpty ||
-              e.$1.toLowerCase().contains(search.toLowerCase())).toList();
-            if (i >= item.length) return const SizedBox.shrink();
-            return _tile(context, item[i]);
-          }, childCount: items.where((e) =>
-            search.isEmpty ||
-            e.$1.toLowerCase().contains(search.toLowerCase())).length),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columns,
-            crossAxisSpacing: 12,
-            mainAxisSpacing: 12,
-            childAspectRatio: 1.12,
-          ),
-        ),
-      ),
-      SliverPadding(
-        padding: const EdgeInsets.all(20),
-        sliver: SliverToBoxAdapter(child: Column(
+      builder: (_) => Padding(
+        padding: const EdgeInsets.all(22),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(18),
+              child: Image.network(
+                item['image']!,
+                height: 190,
+                width: double.infinity,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) =>
+                    Container(height: 190, color: panel),
+              ),
+            ),
             const SizedBox(height: 18),
-            const Text('UNE EXPÉRIENCE SANS FRONTIÈRES',
-              style: TextStyle(color: gold, letterSpacing: 2)),
+            Text(item['title']!,
+                style: const TextStyle(
+                    fontSize: 25, fontWeight: FontWeight.w900)),
             const SizedBox(height: 8),
-            Text(sections.join('  •  '),
-              style: const TextStyle(color: Colors.white54)),
-            const SizedBox(height: 30),
-            const Center(child: Text(
-              'SCHAL TV  •  BY SCHALOM KINNINNON',
-              style: TextStyle(color: gold, letterSpacing: 1))),
-          ],
-        )),
-      ),
-    ]);
-  }
-
-  Widget _hero(BuildContext context) {
-    return Container(
-      height: MediaQuery.sizeOf(context).width > 700 ? 340 : 260,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: const LinearGradient(
-          colors: [Color(0xFF37302A), Color(0xFF171820), bg],
-          begin: Alignment.topLeft, end: Alignment.bottomRight),
-        border: Border.all(color: gold.withOpacity(.35)),
-      ),
-      child: Stack(children: [
-        Positioned(right: 20, top: 20,
-          child: Icon(Icons.public, size: 150,
-            color: gold.withOpacity(.12))),
-        Positioned(left: 22, bottom: 22, right: 22,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('SCHAL TV ORIGINAL',
-                style: TextStyle(color: gold, letterSpacing: 3)),
-              const SizedBox(height: 10),
-              const Text('LE MONDE\\nSUR VOTRE ÉCRAN',
-                style: TextStyle(fontSize: 30,
-                  fontWeight: FontWeight.w900, height: 1.05)),
-              const SizedBox(height: 12),
-              const Text('Télévision • Cinéma • Musique • Découverte',
-                style: TextStyle(color: Colors.white70)),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: () => setState(() => tab = 1),
+            Text('${item['genre']}  •  ${item['year']}',
+                style: const TextStyle(color: gold, letterSpacing: 1)),
+            const SizedBox(height: 18),
+            const Text(
+              'Découvrez cette sélection sur SCHAL TV. '
+              'La disponibilité dépendra des sources de diffusion autorisées.',
+              style: TextStyle(color: Colors.white70, height: 1.5),
+            ),
+            const SizedBox(height: 18),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: () => Navigator.pop(context),
                 icon: const Icon(Icons.play_arrow),
-                label: const Text('EXPLORER'),
+                label: const Text('DÉCOUVRIR'),
                 style: FilledButton.styleFrom(
-                  backgroundColor: gold, foregroundColor: Colors.black)),
-            ]),
+                    backgroundColor: gold, foregroundColor: Colors.black),
+              ),
+            ),
+            const SizedBox(height: 12),
+          ],
         ),
-      ]),
+      ),
     );
   }
 
-  Widget _tile(BuildContext context, (String, IconData, String) item) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(20),
-      onTap: () => showDialog(context: context, builder: (_) =>
-        AlertDialog(
-          title: Text(item.$1),
-          content: const Text(
-            'Cette rubrique sera reliée au catalogue et aux sources autorisées.'),
-          actions: [TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Fermer'))],
-        )),
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final desktop = width >= 850;
+
+    return Scaffold(
+      body: SafeArea(
+        child: Row(
+          children: [
+            if (desktop) _sideNavigation(),
+            Expanded(
+              child: CustomScrollView(
+                slivers: [
+                  SliverToBoxAdapter(child: _topBar(desktop)),
+                  if (tab == 0) ...[
+                    SliverToBoxAdapter(child: _hero()),
+                    SliverToBoxAdapter(child: _categoryStrip()),
+                    SliverToBoxAdapter(
+                      child: _posterSection('À LA UNE', 'Sélection SCHAL TV'),
+                    ),
+                    SliverToBoxAdapter(
+                      child: _posterSection('À DÉCOUVRIR', 'Vos prochaines découvertes'),
+                    ),
+                    SliverToBoxAdapter(child: _worldSection()),
+                    SliverToBoxAdapter(child: _footer()),
+                  ] else ...[
+                    SliverToBoxAdapter(child: _pageHeading()),
+                    if (tab == 1)
+                      SliverToBoxAdapter(child: _worldSection()),
+                    if (tab == 2 || tab == 3 || tab == 4)
+                      SliverToBoxAdapter(
+                        child: _posterSection(
+                          sections[tab].toUpperCase(),
+                          'Votre espace ${sections[tab].toLowerCase()}',
+                        ),
+                      ),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+      bottomNavigationBar: desktop
+          ? null
+          : NavigationBar(
+              backgroundColor: const Color(0xFF101114),
+              indicatorColor: gold.withOpacity(.18),
+              selectedIndex: tab,
+              onDestinationSelected: (v) => setState(() => tab = v),
+              destinations: const [
+                NavigationDestination(
+                    icon: Icon(Icons.home_outlined),
+                    selectedIcon: Icon(Icons.home, color: gold),
+                    label: 'Accueil'),
+                NavigationDestination(
+                    icon: Icon(Icons.live_tv_outlined), label: 'Direct'),
+                NavigationDestination(
+                    icon: Icon(Icons.movie_outlined), label: 'Films'),
+                NavigationDestination(
+                    icon: Icon(Icons.music_note_outlined), label: 'Musique'),
+                NavigationDestination(
+                    icon: Icon(Icons.favorite_border), label: 'Favoris'),
+              ],
+            ),
+    );
+  }
+
+  Widget _sideNavigation() {
+    return Container(
+      width: 225,
+      decoration: const BoxDecoration(
+        color: Color(0xFF101114),
+        border: Border(right: BorderSide(color: Colors.white10)),
+      ),
+      padding: const EdgeInsets.symmetric(vertical: 25, horizontal: 15),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _brand(),
+          const SizedBox(height: 45),
+          for (int i = 0; i < sections.length; i++)
+            ListTile(
+              selected: tab == i,
+              selectedTileColor: gold.withOpacity(.13),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(13)),
+              leading: Icon(
+                [Icons.home, Icons.live_tv, Icons.movie,
+                  Icons.music_note, Icons.favorite][i],
+                color: tab == i ? gold : Colors.white60,
+              ),
+              title: Text(sections[i],
+                  style: TextStyle(
+                      color: tab == i ? gold : Colors.white70,
+                      fontWeight: tab == i ? FontWeight.bold : FontWeight.normal)),
+              onTap: () => setState(() => tab = i),
+            ),
+          const Spacer(),
+          const Text('BY SCHALOM KINNINNON',
+              style: TextStyle(
+                  color: Colors.white38, fontSize: 9, letterSpacing: 1.2)),
+        ],
+      ),
+    );
+  }
+
+  Widget _brand() => Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(11),
+              gradient: const LinearGradient(colors: [gold, Color(0xFF8E682C)]),
+            ),
+            child: const Icon(Icons.play_arrow, color: Colors.black, size: 28),
+          ),
+          const SizedBox(width: 10),
+          const Text('SCHAL TV',
+              style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 2,
+                  fontSize: 19)),
+        ],
+      );
+
+  Widget _topBar(bool desktop) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(desktop ? 35 : 19, 17, 19, 15),
+      child: Row(
+        children: [
+          if (!desktop) _brand(),
+          const Spacer(),
+          if (searchOpen)
+            SizedBox(
+              width: 190,
+              child: TextField(
+                controller: searchController,
+                autofocus: true,
+                decoration: InputDecoration(
+                  hintText: 'Rechercher...',
+                  isDense: true,
+                  filled: true,
+                  fillColor: panel,
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(30),
+                      borderSide: BorderSide.none),
+                ),
+              ),
+            ),
+          IconButton(
+            onPressed: () => setState(() => searchOpen = !searchOpen),
+            icon: const Icon(Icons.search),
+          ),
+          IconButton(
+            onPressed: () => showDialog(
+              context: context,
+              builder: (_) => AlertDialog(
+                backgroundColor: panel,
+                title: const Text('SCHAL TV'),
+                content: const Text(
+                  'Une expérience mondiale de télévision, cinéma et musique.',
+                ),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('FERMER'),
+                  )
+                ],
+              ),
+            ),
+            icon: const Icon(Icons.account_circle_outlined),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _hero() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(18, 5, 18, 22),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(25),
+        child: SizedBox(
+          height: MediaQuery.sizeOf(context).width > 700 ? 390 : 340,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.network(
+                'https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1600',
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => Container(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [Color(0xFF30251A), Color(0xFF090A0D)],
+                      begin: Alignment.topRight,
+                      end: Alignment.bottomLeft,
+                    ),
+                  ),
+                ),
+              ),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      Color(0xF5000000),
+                      Color(0x99000000),
+                      Colors.transparent,
+                    ],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(25),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    const Row(
+                      children: [
+                        Icon(Icons.auto_awesome, color: gold, size: 17),
+                        SizedBox(width: 7),
+                        Text('L’EXPÉRIENCE SCHAL TV',
+                            style: TextStyle(
+                                color: gold,
+                                letterSpacing: 2,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold)),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'LE MONDE\nSUR VOTRE ÉCRAN',
+                      style: TextStyle(
+                          fontSize: 32,
+                          fontWeight: FontWeight.w900,
+                          height: 1.04,
+                          letterSpacing: -.7),
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Télévision • Cinéma • Musique • Découverte',
+                      style: TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
+                    const SizedBox(height: 20),
+                    Wrap(
+                      spacing: 10,
+                      children: [
+                        FilledButton.icon(
+                          onPressed: () => setState(() => tab = 1),
+                          icon: const Icon(Icons.play_arrow),
+                          label: const Text('EXPLORER'),
+                          style: FilledButton.styleFrom(
+                              backgroundColor: gold,
+                              foregroundColor: Colors.black),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () => setState(() => isFavorite = !isFavorite),
+                          icon: Icon(isFavorite
+                              ? Icons.favorite
+                              : Icons.favorite_border),
+                          label: const Text('MA LISTE'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _categoryStrip() {
+    return SizedBox(
+      height: 65,
+      child: ListView(
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        scrollDirection: Axis.horizontal,
+        children: [
+          for (int i = 0; i < channels.length; i++)
+            Padding(
+              padding: const EdgeInsets.only(right: 9),
+              child: ChoiceChip(
+                selected: selectedCategory == i,
+                onSelected: (_) => setState(() => selectedCategory = i),
+                avatar: Icon(channels[i].$2, size: 17,
+                    color: selectedCategory == i ? gold : Colors.white70),
+                label: Text(channels[i].$1),
+                selectedColor: gold.withOpacity(.16),
+                backgroundColor: panel,
+                side: BorderSide(
+                    color: selectedCategory == i ? gold : Colors.white10),
+                labelStyle: TextStyle(
+                    color: selectedCategory == i ? gold : Colors.white70,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _posterSection(String title, String subtitle) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 22, bottom: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 19),
+            child: Row(
+              children: [
+                Container(width: 3, height: 25, color: gold),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title,
+                          style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 1.5)),
+                      Text(subtitle,
+                          style: const TextStyle(
+                              color: Colors.white54, fontSize: 10)),
+                    ],
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => setState(() => tab = 2),
+                  child: const Text('TOUT VOIR',
+                      style: TextStyle(color: gold, fontSize: 10)),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 13),
+          SizedBox(
+            height: 235,
+            child: ListView.builder(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              scrollDirection: Axis.horizontal,
+              itemCount: films.length,
+              itemBuilder: (context, index) {
+                final item = films[index];
+                return GestureDetector(
+                  onTap: () => openDetails(item),
+                  child: Container(
+                    width: 145,
+                    margin: const EdgeInsets.only(right: 13),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(15),
+                                child: Image.network(
+                                  item['image']!,
+                                  fit: BoxFit.cover,
+                                  errorBuilder: (_, __, ___) => Container(
+                                    color: panel,
+                                    child: const Icon(Icons.movie,
+                                        color: gold, size: 40),
+                                  ),
+                                ),
+                              ),
+                              Positioned(
+                                right: 8,
+                                top: 8,
+                                child: Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black54,
+                                    borderRadius: BorderRadius.circular(30),
+                                  ),
+                                  child: const Icon(Icons.play_arrow,
+                                      color: gold, size: 17),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 9),
+                        Text(item['title']!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 12)),
+                        const SizedBox(height: 3),
+                        Text('${item['genre']} • ${item['year']}',
+                            maxLines: 1,
+                            style: const TextStyle(
+                                color: Colors.white54, fontSize: 8)),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _worldSection() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(19, 25, 19, 20),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: panel,
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: BorderRadius.circular(22),
           border: Border.all(color: Colors.white10),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Icon(item.$2, color: gold, size: 36),
-            Column(crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(item.$1, maxLines: 2,
-                  style: const TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 5),
-                Text(item.$3, style: const TextStyle(
-                  color: gold, fontSize: 10, letterSpacing: 2)),
-              ]),
+            const Text('EXPLOREZ LE MONDE',
+                style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1.3)),
+            const SizedBox(height: 6),
+            const Text('Des chaînes et des cultures du monde entier.',
+                style: TextStyle(color: Colors.white60, fontSize: 11)),
+            const SizedBox(height: 18),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: channels.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 3,
+                childAspectRatio: 1.15,
+                crossAxisSpacing: 9,
+                mainAxisSpacing: 9,
+              ),
+              itemBuilder: (_, i) => InkWell(
+                borderRadius: BorderRadius.circular(15),
+                onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('${channels[i].$1} : catalogue à connecter')),
+                ),
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF202228),
+                    borderRadius: BorderRadius.circular(15),
+                    border: Border.all(color: Colors.white10),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(channels[i].$2, color: gold, size: 25),
+                      const SizedBox(height: 8),
+                      Text(channels[i].$1,
+                          style: const TextStyle(
+                              fontSize: 9, fontWeight: FontWeight.bold)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  void settings(BuildContext context) {
-    showModalBottomSheet(
-      context: context, isScrollControlled: true,
-      builder: (ctx) => StatefulBuilder(builder: (ctx, update) =>
-        Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text('PARAMÈTRES SCHAL TV',
-                style: TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 20),
-              const Text('Luminosité de l’interface'),
-              Slider(
-                value: brightness,
-                onChanged: (v) {
-                  setState(() => brightness = v);
-                  update(() {});
-                },
-                activeColor: gold,
-              ),
-              SwitchListTile(
-                title: const Text('Mode clair'),
-                value: mode == ThemeMode.light,
-                onChanged: (v) {
-                  setState(() => mode =
-                    v ? ThemeMode.light : ThemeMode.dark);
-                  update(() {});
-                },
-              ),
-              const Text(
-                'La luminosité système du téléphone nécessite '
-                'une permission spécifique.',
-                style: TextStyle(color: Colors.grey, fontSize: 12)),
-              const SizedBox(height: 20),
-            ],
-          ),
-        )),
-    );
-  }
-
-  void assistance(BuildContext context) {
-    final controller = TextEditingController();
-    showDialog(context: context, builder: (ctx) => AlertDialog(
-      title: const Row(children: [
-        Icon(Icons.support_agent, color: gold),
-        SizedBox(width: 10),
-        Text('ASSISTANCE SCHAL'),
-      ]),
-      content: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Text(
-          'Décris ton problème. Le centre SCHAL pourra '
-          'préparer un diagnostic et un rapport à transmettre '
-          'au support.'),
-        const SizedBox(height: 14),
-        TextField(
-          controller: controller,
-          maxLines: 4,
-          decoration: const InputDecoration(
-            hintText: 'Ex. : une chaîne ne démarre pas...',
-            border: OutlineInputBorder()),
+  Widget _pageHeading() => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
+        child: Text(
+          sections[tab].toUpperCase(),
+          style: const TextStyle(
+              fontSize: 27, fontWeight: FontWeight.w900, letterSpacing: 2),
         ),
-      ]),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(ctx),
-          child: const Text('Annuler')),
-        FilledButton(
-          onPressed: () {
-            final message = controller.text.trim();
-            Navigator.pop(ctx);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(message.isEmpty
-                ? 'Décris ton problème pour le diagnostic.'
-                : 'Diagnostic local enregistré : $message')));
-          },
-          child: const Text('Diagnostiquer')),
-      ],
-    ));
-  }
+      );
+
+  Widget _footer() => const Padding(
+        padding: EdgeInsets.all(25),
+        child: Center(
+          child: Text(
+            'SCHAL TV  •  BY SCHALOM KINNINNON',
+            style: TextStyle(
+                color: Colors.white30, fontSize: 9, letterSpacing: 2),
+          ),
+        ),
+      );
 }
